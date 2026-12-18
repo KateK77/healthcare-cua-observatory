@@ -1,0 +1,125 @@
+import csv
+import io
+import json
+import os
+from flask import Flask, Response, abort, jsonify, render_template, request
+from storage import Store
+
+def create_app(store=None):
+    app = Flask(__name__)
+    app.json.ensure_ascii = False
+    store = store or Store()
+    # Startup migration/seed is performed once by start.sh, before workers start.
+    projects = store.projects()
+    by_slug = {p['slug']: p for p in projects}
+    totals = {'tests': sum(p['metrics']['total'] for p in projects), 'passed': sum(p['metrics']['counts']['PASS'] for p in projects), 'assessed': sum(p['metrics']['assessed'] for p in projects), 'blocked': sum(p['metrics']['counts']['BLOCKED'] for p in projects), 'not_run': sum(p['metrics']['counts']['NOT_RUN'] for p in projects)}
+
+    @app.after_request
+    def secure(response):
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+        response.headers['Content-Security-Policy'] = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        if request.path.startswith('/api/'):
+            response.headers['Cache-Control'] = 'public, max-age=60'
+        return response
+
+    @app.template_filter('rate')
+    def rate(value):
+        return '—' if value is None else f'{value:.1f}%'
+
+    @app.route('/')
+    def home():
+        return render_template('index.html', projects=projects, totals=totals, snapshot=store.catalog, page='overview')
+
+    @app.route('/projects/<slug>')
+    def project(slug):
+        p = by_slug.get(slug)
+        if not p:
+            abort(404)
+        return render_template('project.html', project=p, projects=projects, snapshot=store.catalog, page='project')
+
+    @app.route('/api/projects')
+    def api_projects():
+        return jsonify({'as_of': store.catalog['as_of'], 'snapshot': store.snapshot_id, 'projects': projects})
+
+    @app.route('/api/tests/<slug>')
+    def api_tests(slug):
+        if slug not in by_slug:
+            abort(404)
+        rows = store.cases(slug)
+        query = request.args.get('q', '').strip().casefold()[:250]
+        for key in ('status', 'difficulty', 'module'):
+            val = request.args.get(key)
+            if val:
+                rows = [r for r in rows if r[key] == val]
+        if query:
+            rows = [r for r in rows if query in ' '.join(str(r[k]) for k in ('id', 'title', 'module', 'observed', 'reason')).casefold()]
+        try:
+            page = max(1, int(request.args.get('page', '1')))
+            limit = min(100, max(1, int(request.args.get('limit', '25'))))
+        except ValueError:
+            return jsonify(error='Page and limit must be integers.'), 400
+        count = len(rows)
+        page = min(page, max(1, (count + limit - 1) // limit))
+        selected = rows[(page - 1) * limit:page * limit]
+        return jsonify({'total': count, 'page': page, 'limit': limit, 'tests': selected, 'snapshot': store.snapshot_id})
+
+    @app.route('/api/tests/<slug>/<test_id>')
+    def api_test(slug, test_id):
+        if slug not in by_slug:
+            abort(404)
+        found = next((r for r in store.cases(slug) if r['id'] == test_id), None)
+        if not found:
+            abort(404)
+        return jsonify(found)
+
+    @app.route('/download/<slug>.<fmt>')
+    def download(slug, fmt):
+        if slug not in by_slug or fmt not in ('json', 'csv'):
+            abort(404)
+        rows = store.cases(slug)
+        if fmt == 'json':
+            content = json.dumps({'project': by_slug[slug], 'as_of': store.catalog['as_of'], 'snapshot': store.snapshot_id, 'tests': rows}, ensure_ascii=False, indent=2)
+            mime = 'application/json'
+        else:
+            output = io.StringIO(newline='')
+            fields = ['id', 'title', 'module', 'difficulty', 'status', 'optional', 'observed', 'reason', 'recorded_at', 'definition_source', 'result_source']
+            writer = csv.DictWriter(output, fieldnames=fields)
+            writer.writeheader()
+            for row in rows:
+                safe = {}
+                for k in fields:
+                    value = str(row[k])
+                    # Prevent spreadsheet formula execution on exported cells.
+                    safe[k] = "'" + value if value.lstrip().startswith(('=', '+', '-', '@', '\t', '\r')) else value
+                writer.writerow(safe)
+            content, mime = output.getvalue(), 'text/csv'
+        return Response(content, mimetype=mime, headers={'Content-Disposition': f'attachment; filename="{slug}-tests.{fmt}"'})
+
+    @app.route('/healthz')
+    def health():
+        return jsonify(status='ok', snapshot=store.snapshot_id)
+
+    @app.route('/api/status')
+    def status():
+        try:
+            return jsonify(store.status())
+        except Exception:
+            app.logger.error('Database readiness check failed')
+            return jsonify(status='database unavailable'), 503
+
+    @app.errorhandler(404)
+    def not_found(_):
+        return render_template('error.html', message='This page or test could not be found.', page='error'), 404
+
+    @app.errorhandler(500)
+    def failed(_):
+        if request.path.startswith('/api/'):
+            return jsonify(error='Data is temporarily unavailable. Please try again.'), 503
+        return render_template('error.html', message='Data is temporarily unavailable. Please try again.', page='error'), 503
+
+    return app
+
+if __name__ == '__main__':
+    create_app().run(host='0.0.0.0', port=int(os.environ.get('PORT', 10000)))

@@ -1,2 +1,73 @@
-# healthcare-cua-observatory
-An evidence-linked observatory of computer-use agent evaluations across 11 independently built healthcare software prototypes.
+# Healthcare CUA Observatory
+
+An evidence-linked website for 11 independently built healthcare software prototypes and their computer-use agent evaluations. It explains the research idea, links application demos and local setup instructions, and provides searchable test cases with recorded outcomes, source commits, CSV/JSON exports and explicit rate denominators.
+
+## The idea
+
+Healthcare tasks involve context, navigation, role boundaries, multi-step actions and persistent state. These synthetic environments provide a way to examine those interactions across hospital EHRs, patient portals, clinical evidence, documentation, revenue cycle, long-term care, scheduling, symptom assessment and bedside workflows.
+
+Referenced commercial product names describe workflow inspiration only. These are independent educational prototypes, not evaluations of those commercial products. No affiliation, clinical readiness or medical accuracy is claimed.
+
+## Data policy
+
+- 11 selected suites, 3,402 indexed cases at initial import on December 18, 2026.
+- PASS / all = PASS divided by every case in the selected suite, including optional and N/A cases. Wholly unrun suites show no rate.
+- PASS / assessed = PASS / (PASS + FAIL). Blocked and unrun cases remain separately visible.
+- Latest recorded result per test ID is used for append-only logs. The original histories remain in the source repositories.
+- MyChart and PubMed each have a located 100-task native CUA suite marked NOT_RUN. These must not be represented as the different 606/500-case designs mentioned in prior work, or as scripted browser regression results.
+- Epic Rover displays the explicitly selected 360-case CFR3 suite, separate from the original 387-case benchmark.
+- AthenaFlow uses the current 305 PASS / 61 FAIL / 106 BLOCKED records; its older summary with 294 PASS is superseded.
+- PointClickCare's imported snapshot is preflight-blocked: 439 required and 10 optional cases, all NOT_RUN.
+- Recorded verdicts are not a fresh evidence audit. Some projects disclose missing screenshots, recovered results, tool/environment blockers and mixed browser interaction methods. Do not label all records pure visual CUA.
+- Cross-project rates are descriptive, not a controlled model ranking. Suites differ in task mix, method, execution date and environment.
+
+`config/projects.json` pins a commit, definition path and result path for each source. `data/catalog.json.gz` contains allowlisted task/result fields and source hashes. Raw credentials, logs, databases, source application code and screenshots are not copied. Private source links retain GitHub access requirements. Existing source applications and frozen benchmarks are unchanged.
+
+## Stack
+
+Flask + server-rendered Jinja templates + dependency-free browser JavaScript. Gunicorn serves the app on Render Free. Neon Free PostgreSQL stores immutable catalog snapshots, project metadata and case records. The browser never receives the database credential. No public write endpoint exists.
+
+Production requires `DATABASE_URL`; it does not silently fall back to fixtures. The start command seeds an immutable snapshot in a single transaction and verifies the case count before starting workers. `/api/status` checks database counts; `/healthz` is a lightweight process/readiness response that avoids continually waking Neon.
+
+## Run locally
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+DATA_MODE=fixture python app.py
+```
+
+Open http://127.0.0.1:10000. Fixture mode is explicitly prohibited on Render.
+
+With PostgreSQL, set `DATABASE_URL` securely in your environment and run `sh start.sh`. Do not commit `.env` files.
+
+## Validation
+
+```sh
+pip install pytest
+DATA_MODE=fixture python -m pytest -q
+```
+
+Checks cover imported source counts, unique test identities, rate denominators, optional tests, filtering, pagination, exports, missing routes and production database requirements.
+
+## Refresh recorded results
+
+```sh
+# Rebuild the exact pinned source snapshot. Private sources require a read-only token.
+python scripts/sync_sources.py
+# Deliberately advance the configured evaluation branches, then review the diff.
+python scripts/sync_sources.py --latest
+```
+
+Set `GITHUB_TOKEN` privately only for the sync command. It is not needed on Render. Verify changed statuses, definition counts, source notes and suite identity before publishing an updated catalog. `--latest` does not search for or switch benchmarks. This website does not automatically run CUA tests or poll private repositories.
+
+## Deployment
+
+`render.yaml` documents the reproducible single-service configuration. The initial service is created via Render's API with the same settings and a secret `DATABASE_URL` from a dedicated Neon project. Render service configuration is the live source of truth; the Blueprint is a recovery template, not a second active manager. No Render Postgres instance is provisioned.
+
+Free Render services can sleep and share workspace usage limits. Neon is in the account's Free plan. No paid resources, keep-alive jobs, or subscription upgrades are configured.
+
+## Existing application availability
+
+Four projects have known hosted demo URLs (CareFlow EHR, MedEvidence AI, CareConnect, MedResearch). The other seven have documented local test addresses and setup links. A localhost address is not a public website; deployment of those seven applications is outside this observatory's deployment.

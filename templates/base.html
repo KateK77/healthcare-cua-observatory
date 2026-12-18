@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Healthcare CUA Observatory{% endblock %}</title>
+  <meta name="description" content="Explore 11 independent healthcare software prototypes and their evidence-linked computer-use agent evaluations.">
+  <meta name="theme-color" content="#f6f7f2">
+  <link rel="icon" href="{{ url_for('static',filename='mark.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  <script src="{{ url_for('static',filename='app.js') }}" defer></script>
+</head>
+<body data-page="{{page}}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a href="/" class="brand" aria-label="Healthcare CUA Observatory home"><img src="/static/mark.svg" alt="" width="31" height="31"><span>HEALTHCARE CUA<span class="brand-sub">OBSERVATORY</span></span></a>
+<nav aria-label="Main navigation"><a href="/#idea">The idea</a><a href="/#environments">Environments</a><a href="/#results">Results</a><a href="https://github.com/KateK77/healthcare-cua-observatory" target="_blank" rel="noopener">GitHub ↗</a></nav></header>
+<main id="main">{% block content %}{% endblock %}</main>
+<footer><div class="footer-top"><span>Healthcare CUA Observatory</span><a href="https://github.com/KateK77" target="_blank" rel="noopener">Built by Jiawen Deng ↗</a></div><p>Independent research prototypes. Synthetic data only. Not affiliated with the referenced products or intended for clinical use.</p><p>Source-linked snapshots, not live re-evaluations. A recorded verdict does not certify complete evidence or clinical performance.</p></footer>
+</body></html>
