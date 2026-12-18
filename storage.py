@@ -20,7 +20,11 @@ class Store:
         self.snapshot_id = self.catalog['snapshot_id']
 
     def connect(self):
-        return psycopg.connect(self.database_url, connect_timeout=15, options='-c statement_timeout=15000')
+        conn = psycopg.connect(self.database_url, connect_timeout=15)
+        # Neon transaction pooling rejects this parameter in the startup packet.
+        # Set it inside the transaction instead; it resets when the transaction ends.
+        conn.execute("SET LOCAL statement_timeout = '15s'")
+        return conn
 
     def initialize(self):
         if self.fixture:

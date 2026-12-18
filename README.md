@@ -1,5 +1,7 @@
 # Healthcare CUA Observatory
 
+[Open the website](https://healthcare-cua-observatory.onrender.com) · [Database readiness](https://healthcare-cua-observatory.onrender.com/api/status)
+
 An evidence-linked website for 11 independently built healthcare software prototypes and their computer-use agent evaluations. It explains the research idea, links application demos and local setup instructions, and provides searchable test cases with recorded outcomes, source commits, CSV/JSON exports and explicit rate denominators.
 
 ## The idea
