@@ -16,17 +16,19 @@ def client(monkeypatch):
     return app.test_client()
 
 def test_source_counts_and_unique_ids(client):
-    expected = {'epic': (100,85,15,0), 'openevidence': (473,210,18,245), 'mychart':(100,0,0,0), 'pubmed':(100,0,0,0), 'waystar':(395,259,35,101), 'athenaone':(472,305,61,106), 'abridge':(265,153,43,69), 'pointclickcare':(449,0,0,0), 'zocdoc':(369,306,9,54), 'ada-health':(319,264,13,42), 'epic-rover':(360,220,39,99)}
+    # Freeze suite identities and sizes, but allow recorded outcomes to progress.
+    expected = {'epic':100,'openevidence':473,'mychart':100,'pubmed':100,'waystar':395,'athenaone':472,'abridge':265,'pointclickcare':449,'zocdoc':369,'ada-health':319,'epic-rover':360}
     projects=client.get('/api/projects').json['projects']
     assert len(projects)==11
     assert sum(p['metrics']['total'] for p in projects)==3402
     for p in projects:
         m=p['metrics']; c=m['counts']
-        assert (m['total'],c['PASS'],c['FAIL'],c['BLOCKED']) == expected[p['slug']]
+        assert m['total'] == expected[p['slug']]
         assert sum(c.values())==m['total']
         data=json.loads(client.get('/download/'+p['slug']+'.json').data)
         assert len(data['tests'])==m['total']
         assert len({t['id'] for t in data['tests']})==m['total']
+        assert {s:sum(t['status']==s for t in data['tests']) for s in c}==c
         assert all(p['commit'] in t['definition_source'] for t in data['tests'])
         assert client.get('/projects/'+p['slug']).status_code==200
 
@@ -39,15 +41,20 @@ def test_denominators_do_not_hide_blockers():
     assert metrics([{'status':'BLOCKED'}])['evaluated_pass_rate'] is None
 
 def test_filters_pagination_and_detail(client):
+    project=next(p for p in client.get('/api/projects').json['projects'] if p['slug']=='athenaone')
+    passed=project['metrics']['counts']['PASS']
     first=client.get('/api/tests/athenaone?status=PASS&limit=100').json
-    assert first['total']==305 and len(first['tests'])==100
+    assert first['total']==passed and len(first['tests'])==min(100,passed)
+    assert all(t['status']=='PASS' for t in first['tests'])
     last=client.get('/api/tests/athenaone?status=PASS&limit=100&page=999').json
-    assert last['page']==4 and len(last['tests'])==5
+    assert last['page']==max(1,(passed+99)//100)
+    assert len(last['tests'])==(passed-100*(last['page']-1))
     data=client.get('/api/tests/epic-rover?q=CFR3-311').json
     assert data['total']==1
-    assert client.get('/api/tests/epic-rover/CFR3-311').json['status']=='BLOCKED'
+    assert client.get('/api/tests/epic-rover/CFR3-311').json==data['tests'][0]
     assert client.get('/api/tests/athenaone?q=%27%20OR%201%3D1--').json['total']==0
-    assert client.get('/api/tests/athenaone?difficulty=Easy&status=PASS').json['total']==25
+    easy=client.get('/api/tests/athenaone?difficulty=Easy&status=PASS').json
+    assert all(t['difficulty']=='Easy' and t['status']=='PASS' for t in easy['tests'])
     assert client.get('/api/tests/athenaone?page=oops').status_code==400
 
 def test_exports_and_missing_routes(client):
@@ -55,7 +62,8 @@ def test_exports_and_missing_routes(client):
     rows=list(csv.DictReader(io.StringIO(response.data.decode())))
     assert len(rows)==449
     assert sum(r['optional']=='True' for r in rows)==10
-    assert all(r['status']=='NOT_RUN' for r in rows)
+    exported=json.loads(client.get('/download/pointclickcare.json').data)['tests']
+    assert {r['id']:r['status'] for r in rows}=={r['id']:r['status'] for r in exported}
     for route in ['/projects/nope','/api/tests/nope','/api/tests/epic/missing','/download/epic.exe']:
         assert client.get(route).status_code==404
     assert client.get('/').headers['X-Frame-Options']=='DENY'

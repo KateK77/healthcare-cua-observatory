@@ -2,6 +2,7 @@ import csv
 import io
 import json
 import os
+from pathlib import Path
 from flask import Flask, Response, abort, jsonify, render_template, request
 from storage import Store
 
@@ -12,6 +13,11 @@ def create_app(store=None):
     # Startup migration/seed is performed once by start.sh, before workers start.
     projects = store.projects()
     by_slug = {p['slug']: p for p in projects}
+    workflows = json.loads((Path(__file__).parent / 'config/workflows.json').read_text())
+    for workflow in workflows:
+        workflow['count'] = sum(slug in by_slug for slug in workflow['projects'])
+    for p in projects:
+        p['workflows'] = [w['id'] for w in workflows if p['slug'] in w['projects']]
     totals = {'tests': sum(p['metrics']['total'] for p in projects), 'passed': sum(p['metrics']['counts']['PASS'] for p in projects), 'assessed': sum(p['metrics']['assessed'] for p in projects), 'blocked': sum(p['metrics']['counts']['BLOCKED'] for p in projects), 'not_run': sum(p['metrics']['counts']['NOT_RUN'] for p in projects)}
 
     @app.after_request
@@ -30,7 +36,12 @@ def create_app(store=None):
 
     @app.route('/')
     def home():
-        return render_template('index.html', projects=projects, totals=totals, snapshot=store.catalog, page='overview')
+        active = request.args.get('workflow', '')
+        if active not in {w['id'] for w in workflows}:
+            active = ''
+        query = request.args.get('q', '').strip()[:250]
+        visible = [p['slug'] for p in projects if (not active or active in p['workflows']) and query.casefold() in ' '.join(p[k] for k in ('reference', 'name', 'category', 'description')).casefold()]
+        return render_template('index.html', projects=projects, totals=totals, snapshot=store.catalog, page='overview', workflows=workflows, active_workflow=active, project_query=query, visible_projects=visible)
 
     @app.route('/projects/<slug>')
     def project(slug):

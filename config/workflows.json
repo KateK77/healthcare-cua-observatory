@@ -1,0 +1,6 @@
+[
+  {"id":"access","label":"Access & registration","short_label":"Access","description":"Patient access, registration and appointments.","projects":["epic","mychart","athenaone","zocdoc"]},
+  {"id":"clinical","label":"Clinical workflows","short_label":"Clinical","description":"Clinical encounters, bedside tasks and longitudinal care.","projects":["epic","athenaone","abridge","pointclickcare","ada-health","epic-rover"]},
+  {"id":"evidence","label":"Evidence & documentation","short_label":"Evidence","description":"Literature, clinical evidence, notes and documentation.","projects":["epic","openevidence","pubmed","athenaone","abridge"]},
+  {"id":"coordination","label":"Care coordination & billing","short_label":"Coordination & billing","description":"Care coordination, scheduling, patient communication and revenue operations.","projects":["epic","mychart","waystar","athenaone","pointclickcare","zocdoc","epic-rover"]}
+]

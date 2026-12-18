@@ -3,16 +3,61 @@ const $ = (s, root = document) => root.querySelector(s);
 const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const projectSearch = $('#project-search');
 if (projectSearch) {
-  projectSearch.addEventListener('input', () => {
+  const cards = [...document.querySelectorAll('.project-card')];
+  const links = [...document.querySelectorAll('[data-workflow]')];
+  const filterLinks = [...document.querySelectorAll('.workflow-filters [data-workflow]')];
+  const validWorkflows = new Set(filterLinks.map(link => link.dataset.workflow));
+  let activeWorkflow = new URLSearchParams(location.search).get('workflow') || '';
+  if (!validWorkflows.has(activeWorkflow)) activeWorkflow = '';
+  const reset = $('#reset-projects');
+  function applyFilters() {
     const query = projectSearch.value.trim().toLowerCase();
     let count = 0;
-    document.querySelectorAll('.project-card').forEach(card => {
-      card.hidden = !card.dataset.search.includes(query);
+    cards.forEach(card => {
+      const matchesWorkflow = !activeWorkflow || card.dataset.workflows.split(' ').includes(activeWorkflow);
+      card.hidden = !matchesWorkflow || !card.dataset.search.includes(query);
       if (!card.hidden) count++;
     });
-    $('#project-count').textContent = `${count} environment${count === 1 ? '' : 's'}`;
+    const selected = filterLinks.find(link => link.dataset.workflow === activeWorkflow);
+    $('#project-count').textContent = `${count} of ${cards.length} environments${activeWorkflow ? ' · ' + selected.dataset.label : ''}`;
     $('#project-empty').hidden = count !== 0;
+    reset.hidden = !query && !activeWorkflow;
+    filterLinks.forEach(link => {
+      if (link.dataset.workflow === activeWorkflow) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  function updateURL(push = false) {
+    const url = new URL(location.href);
+    for (const [key,value] of [['workflow',activeWorkflow],['q',projectSearch.value.trim()]]) {
+      if (value) url.searchParams.set(key,value); else url.searchParams.delete(key);
+    }
+    url.hash = 'environments';
+    history[push ? 'pushState' : 'replaceState'](null, '', url);
+  }
+  links.forEach(link => link.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    activeWorkflow = link.dataset.workflow;
+    // Each workflow opens its complete collection, even after a previous search.
+    projectSearch.value = '';
+    applyFilters();
+    updateURL(true);
+    $('#collection-title').focus({preventScroll:true});
+    $('#environments').scrollIntoView({block:'start'});
+  }));
+  projectSearch.addEventListener('input', () => {applyFilters();updateURL();});
+  reset.addEventListener('click', () => {
+    projectSearch.value = '';activeWorkflow = '';applyFilters();updateURL(true);projectSearch.focus();
   });
+  window.addEventListener('popstate', () => {
+    const params = new URLSearchParams(location.search);
+    activeWorkflow = params.get('workflow') || '';
+    if (!validWorkflows.has(activeWorkflow)) activeWorkflow = '';
+    projectSearch.value = params.get('q') || '';
+    applyFilters();
+  });
+  applyFilters();
 }
 const explorer = $('[data-project]');
 if (explorer) {

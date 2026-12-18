@@ -1,6 +1,10 @@
 # Healthcare CUA Observatory
 
-[Open the website](https://healthcare-cua-observatory.onrender.com) · [Database readiness](https://healthcare-cua-observatory.onrender.com/api/status)
+### [Explore the live website →](https://healthcare-cua-observatory.onrender.com)
+
+**11 healthcare environments · searchable CUA test cases · traceable results**
+
+[Browse workflows](https://healthcare-cua-observatory.onrender.com/#environments) · [View results](https://healthcare-cua-observatory.onrender.com/#results) · [Database readiness](https://healthcare-cua-observatory.onrender.com/api/status)
 
 An evidence-linked website for 11 independently built healthcare software prototypes and their computer-use agent evaluations. It explains the research idea, links application demos and local setup instructions, and provides searchable test cases with recorded outcomes, source commits, CSV/JSON exports and explicit rate denominators.
 
@@ -55,6 +59,21 @@ Checks cover imported source counts, unique test identities, rate denominators, 
 
 ## Refresh recorded results
 
+You can publish partial results after each completed batch. Upload the frozen suite and accumulated results to the existing evaluation branch, refresh that project, review the source notes and counts, then commit the catalog to this repository's `main` branch. Render automatically redeploys and imports the new snapshot into Neon; the public URL stays the same. Previous snapshots remain in the database.
+
+For the ongoing PointClickCare evaluation:
+
+```sh
+python scripts/sync_sources.py --latest --project pointclickcare
+DATA_MODE=fixture python -m pytest -q
+# Review config/projects.json and data/catalog.json.gz before committing.
+```
+
+`--project` only advances the selected branch head; the other projects keep their pinned commits. Fetching their pinned source files still requires repository access. Repeat `--project` to update several projects. These commands import existing records; they do not run or alter the CUA tests. The dashboard shows the imported snapshot date, recorded outcomes and pending cases, so a partial evaluation does not appear complete.
+
+For all sources:
+
+
 ```sh
 # Rebuild the exact pinned source snapshot. Private sources require a read-only token.
 python scripts/sync_sources.py
@@ -69,6 +88,10 @@ Set `GITHUB_TOKEN` privately only for the sync command. It is not needed on Rend
 `render.yaml` documents the reproducible single-service configuration. The initial service is created via Render's API with the same settings and a secret `DATABASE_URL` from a dedicated Neon project. Render service configuration is the live source of truth; the Blueprint is a recovery template, not a second active manager. No Render Postgres instance is provisioned.
 
 Free Render services can sleep and share workspace usage limits. Neon is in the account's Free plan. No paid resources, keep-alive jobs, or subscription upgrades are configured.
+
+## Interface and navigation
+
+The four hero links filter the collection by workflow. Category links, search, clear filters and browser back/forward work together; URLs preserve the selected workflow and search. Workflow links also work without JavaScript. `config/workflows.json` contains the overlapping category membership, independently of benchmark definitions.
 
 ## Existing application availability
 
