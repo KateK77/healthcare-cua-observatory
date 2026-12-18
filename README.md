@@ -72,4 +72,4 @@ Free Render services can sleep and share workspace usage limits. Neon is in the 
 
 ## Existing application availability
 
-Four projects have known hosted demo URLs (CareFlow EHR, MedEvidence AI, CareConnect, MedResearch). The other seven have documented local test addresses and setup links. A localhost address is not a public website; deployment of those seven applications is outside this observatory's deployment.
+Four projects have recorded hosted URLs. On December 18, 2026, MedEvidence AI and MedResearch loaded their application pages; CareConnect remained on a Render startup page; CareFlow EHR's recorded PythonAnywhere URL returned HTTP 404 and is explicitly marked unavailable. The other seven have documented local test addresses and setup links. A localhost address is not a public website; deployment of those seven applications is outside this observatory's deployment.
