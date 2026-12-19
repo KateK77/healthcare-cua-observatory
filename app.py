@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from flask import Flask, Response, abort, jsonify, render_template, request, send_file
 from storage import Store
+from english import EnglishStore
 from evidence import archive_index, read_source
 import mimetypes
 import gzip
@@ -13,7 +14,7 @@ import re
 def create_app(store=None):
     app = Flask(__name__)
     app.json.ensure_ascii = False
-    store = store or Store()
+    store = EnglishStore(store or Store())
     # Startup migration/seed is performed once by start.sh, before workers start.
     projects = store.projects()
     # Hosting availability changes independently of immutable evaluation records.
@@ -130,7 +131,7 @@ def create_app(store=None):
     @app.route('/download/<slug>/details.jsonl.gz')
     def download_details(slug):
         if slug not in by_slug: abort(404)
-        return send_file(Path(__file__).parent/'data/details'/f'{slug}.jsonl.gz',as_attachment=True,download_name=f'{slug}-complete-records.jsonl.gz')
+        return send_file(Path(__file__).parent/'data/english/details'/f'{slug}.jsonl.gz',as_attachment=True,download_name=f'{slug}-complete-records-en.jsonl.gz')
 
     @app.route('/download/<slug>/source-index.json')
     def download_index(slug):

@@ -14,6 +14,12 @@ Healthcare tasks involve context, navigation, role boundaries, multi-step action
 
 Referenced commercial product names describe workflow inspiration only. These are independent educational prototypes, not evaluations of those commercial products. No affiliation, clinical readiness or medical accuracy is claimed.
 
+## English evaluation records
+
+All 4,362 displayed cases, detailed observations, failure reasons, acceptance findings, history entries and CSV/JSON downloads use the English edition. The 2,864 reviewed translations are versioned in `data/english/strings.json`; `python scripts/build_english.py` rebuilds the complete downloads before startup. Eight source repositories also provide the English edition under `docs/evaluation/english/`.
+
+Translation does not rerun tests or change verdicts. Original source snapshots, source hashes, exact test inputs and screenshot bytes remain preserved. Historical source links are explicitly labeled; Chinese query inputs in English records use literal Unicode escapes to preserve their exact characters. The immutable source snapshot and English language revision are reported separately by `/api/status`.
+
 ## Data policy
 
 - 11 selected suites, 4,362 indexed cases after restoring the original MyChart 660 and PubMed 500 suites.
@@ -95,4 +101,4 @@ The four hero links filter the collection by workflow. Category links, search, c
 
 ## Existing application availability
 
-Four projects have recorded hosted URLs. On December 18, 2026, MedEvidence AI and MedResearch loaded their application pages; CareConnect remained on a Render startup page; CareFlow EHR's recorded PythonAnywhere URL returned HTTP 404 and is explicitly marked unavailable. The other seven have documented local test addresses and setup links. A localhost address is not a public website; deployment of those seven applications is outside this observatory's deployment.
+All 11 applications have deployed demo URLs recorded in `config/hosting.json`. Application links and synthetic demo sign-in details appear on each project page. Render Free services may sleep when idle; Neon supplies persistent PostgreSQL storage. Hosting metadata is separate from immutable historical evaluation snapshots.
