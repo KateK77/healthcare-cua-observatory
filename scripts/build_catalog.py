@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STATUSES = ('PASS', 'FAIL', 'BLOCKED', 'NOT_RUN', 'NOT_APPLICABLE', 'SKIPPED', 'ERROR', 'INTERRUPTED')
+STATUSES = ('PASS', 'FAIL', 'BLOCKED', 'NOT_RUN', 'NOT_APPLICABLE', 'SKIPPED', 'ERROR', 'INTERRUPTED', 'INVALID')
 
 def records(path):
     text = path.read_text(encoding='utf-8-sig')
@@ -76,29 +76,29 @@ def build(source_root):
             difficulty = {'1': 'Easy', '2': 'Medium', '3': 'Hard', '4': 'Expert'}.get(difficulty, difficulty)
             tests.append({
                 'id': tid, 'sequence': sequence,
-                'title': first(case, 'title', 'task', 'goal'),
-                'module': first(case, 'module', 'domain', 'functional_category', 'category') or 'General',
+                'title': first(case, 'title', 'task', 'goal', 'scenario', 'expected_result'),
+                'module': first(case, 'module', 'domain', 'functional_category', 'category', 'requirement_module') or 'General',
                 'difficulty': difficulty, 'status': status,
                 'optional': bool(case.get('optional', row.get('optional', False))),
                 'role': first(case, 'role', 'acting_roles'),
                 'preconditions': first(case, 'preconditions', 'initial_state', 'fixture_requirements'),
-                'steps': first(case, 'steps', 'required_actions', 'expected_workflow', 'workflow'),
+                'steps': first(case, 'steps', 'required_actions', 'expected_workflow', 'workflow', 'test_steps'),
                 'expected': first(case, 'expected_result', 'expected_results', 'expected_final_state', 'goal'),
                 'criteria': first(case, 'acceptance_criteria', 'pass_criteria', 'pass_fail_criteria'),
                 'observed': first(row, 'observed_outcome', 'actual_result', 'actual', 'actual_observations', 'observed_result', 'actual_outcome', 'Observed Result', 'reason_code', 'checks'),
-                'reason': first(row, 'block_reason', 'blocker_reason', 'failure_reason', 'reason', 'Failure or Block Reason', 'failure_category', 'not_applicable_reason'),
+                'reason': first(row, 'failure_or_block_reason', 'block_reason', 'blocker_reason', 'failure_reason', 'failure', 'reason', 'Failure or Block Reason', 'failure_category', 'not_applicable_reason'),
                 'limitations': first(row, 'limitations', 'evidence_limitation', 'coverage_limitations', 'evidence_status', 'provenance_annotation', 'commit_verification'),
                 'recorded_at': first(row, 'ended_at', 'finished_at', 'end_timestamp', 'timestamp', 'recorded_at', 'Executed At (ISO8601)'),
-                'result_source': prefix + cfg['result_path'],
-                'definition_source': prefix + cfg['definition_path'],
+                'result_source': cfg.get('result_source_override') or prefix + cfg['result_path'],
+                'definition_source': cfg.get('definition_source_override') or prefix + cfg['definition_path'],
             })
         item = dict(cfg)
         item['tests'] = tests
         item['metrics'] = metrics(tests)
         item['modules'] = sorted(set(t['module'] for t in tests))
         item['by_difficulty'] = {d: metrics([t for t in tests if t['difficulty'] == d]) for d in sorted(set(t['difficulty'] for t in tests))}
-        item['definition_source'] = prefix + cfg['definition_path']
-        item['result_source'] = prefix + cfg['result_path']
+        item['definition_source'] = cfg.get('definition_source_override') or prefix + cfg['definition_path']
+        item['result_source'] = cfg.get('result_source_override') or prefix + cfg['result_path']
         item['repository_url'] = f'https://github.com/KateK77/{cfg["repo"]}'
         item['source_hashes'] = {key: hashlib.sha256((base / cfg[key]).read_bytes()).hexdigest() for key in ('definition_path', 'result_path')}
         item['state'] = 'Not started' if item['metrics']['recorded'] == 0 else ('In progress' if item['metrics']['counts']['NOT_RUN'] else 'Recorded with blockers' if item['metrics']['counts']['BLOCKED'] else 'Recorded')

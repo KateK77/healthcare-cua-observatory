@@ -16,18 +16,18 @@ Referenced commercial product names describe workflow inspiration only. These ar
 
 ## Data policy
 
-- 11 selected suites, 3,402 indexed cases at initial import on December 18, 2026.
+- 11 selected suites, 4,362 indexed cases after restoring the original MyChart 660 and PubMed 500 suites.
 - PASS / all = PASS divided by every case in the selected suite, including optional and N/A cases. Wholly unrun suites show no rate.
 - PASS / assessed = PASS / (PASS + FAIL). Blocked and unrun cases remain separately visible.
-- Latest recorded result per test ID is used for append-only logs. The original histories remain in the source repositories.
-- MyChart and PubMed each have a located 100-task native CUA suite marked NOT_RUN. These must not be represented as the different 606/500-case designs mentioned in prior work, or as scripted browser regression results.
+- Latest recorded result per test ID determines the headline outcome. Detailed pages retain original fields, historical attempts, snapshots, scoped reviews, criterion verdicts and evidence references. Identical records are grouped with all original source locations; history count is not a rerun count.
+- MyChart uses the original CareConnect 660-case suite (34 recovered batch archives): 485 PASS, 32 FAIL and 143 BLOCKED. PubMed uses the original MedResearch 500-case suite (23 batches plus the scoped blocked-item review): 331 PASS, 23 FAIL and 146 BLOCKED. The previously selected 100-case suites are retained in the source archives and excluded from these denominators.
 - Epic Rover displays the explicitly selected 360-case CFR3 suite, separate from the original 387-case benchmark.
 - AthenaFlow uses the current 305 PASS / 61 FAIL / 106 BLOCKED records; its older summary with 294 PASS is superseded.
 - PointClickCare's imported snapshot is preflight-blocked: 439 required and 10 optional cases, all NOT_RUN.
 - Recorded verdicts are not a fresh evidence audit. Some projects disclose missing screenshots, recovered results, tool/environment blockers and mixed browser interaction methods. Do not label all records pure visual CUA.
 - Cross-project rates are descriptive, not a controlled model ranking. Suites differ in task mix, method, execution date and environment.
 
-`config/projects.json` pins a commit, definition path and result path for each source. `data/catalog.json.gz` contains allowlisted task/result fields and source hashes. Raw credentials, logs, databases, source application code and screenshots are not copied. Private source links retain GitHub access requirements. Existing source applications and frozen benchmarks are unchanged.
+`config/projects.json` pins GitHub sources or content-addressed recovered archives. `data/catalog.json.gz` contains the case index; `data/details/*.jsonl.gz` preserve detailed records. `data/archives` stores recovered source bytes in indexed ZIP parts. `/sources/<project>` lists every archived path, including duplicate locations and files not linked to a specific case. Public GitHub evidence remains linked to pinned commits; unrecovered private links require repository access. Missing or ambiguous original references remain visible and are never replaced with invented evidence. Existing source applications and frozen benchmarks are unchanged.
 
 ## Stack
 
@@ -55,7 +55,7 @@ pip install pytest
 DATA_MODE=fixture python -m pytest -q
 ```
 
-Checks cover imported source counts, unique test identities, rate denominators, optional tests, filtering, pagination, exports, missing routes and production database requirements.
+Checks cover suite identity, source counts, original outcomes, history preservation, archive checksums, evidence routing, filtering, pagination, exports and production database requirements. `data/import-audit.json` records per-project import coverage.
 
 ## Refresh recorded results
 
@@ -81,7 +81,7 @@ python scripts/sync_sources.py
 python scripts/sync_sources.py --latest
 ```
 
-Set `GITHUB_TOKEN` privately only for the sync command. It is not needed on Render. Verify changed statuses, definition counts, source notes and suite identity before publishing an updated catalog. `--latest` does not search for or switch benchmarks. This website does not automatically run CUA tests or poll private repositories.
+A rebuild restores archived inputs first, retaining recovered MyChart/PubMed suites. Those two suites must be refreshed from their original result archives; a GitHub 100-case branch is never substituted. Set `GITHUB_TOKEN` privately only for the sync command. It is not needed on Render. Verify changed statuses, definition counts, source notes and suite identity before publishing an updated catalog. `--latest` does not search for or switch benchmarks. This website does not automatically run CUA tests or poll private repositories.
 
 ## Deployment
 

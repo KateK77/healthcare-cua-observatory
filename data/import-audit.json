@@ -1,0 +1,101 @@
+[
+  {
+    "project": "epic",
+    "cases": 100,
+    "files": 213,
+    "mirrored": 105,
+    "historical_records": 503,
+    "evidence_links": 100,
+    "unresolved_references": 0
+  },
+  {
+    "project": "openevidence",
+    "cases": 473,
+    "files": 3234,
+    "mirrored": 55,
+    "historical_records": 1179,
+    "evidence_links": 835,
+    "unresolved_references": 18
+  },
+  {
+    "project": "mychart",
+    "cases": 660,
+    "files": 4476,
+    "mirrored": 3980,
+    "historical_records": 4577,
+    "evidence_links": 2291,
+    "unresolved_references": 80
+  },
+  {
+    "project": "pubmed",
+    "cases": 500,
+    "files": 1650,
+    "mirrored": 1205,
+    "historical_records": 2294,
+    "evidence_links": 1378,
+    "unresolved_references": 0
+  },
+  {
+    "project": "waystar",
+    "cases": 395,
+    "files": 14917,
+    "mirrored": 6168,
+    "historical_records": 2879,
+    "evidence_links": 5056,
+    "unresolved_references": 263
+  },
+  {
+    "project": "athenaone",
+    "cases": 472,
+    "files": 5282,
+    "mirrored": 51,
+    "historical_records": 1239,
+    "evidence_links": 4090,
+    "unresolved_references": 0
+  },
+  {
+    "project": "abridge",
+    "cases": 265,
+    "files": 1883,
+    "mirrored": 1143,
+    "historical_records": 543,
+    "evidence_links": 1240,
+    "unresolved_references": 0
+  },
+  {
+    "project": "pointclickcare",
+    "cases": 449,
+    "files": 15,
+    "mirrored": 7,
+    "historical_records": 0,
+    "evidence_links": 0,
+    "unresolved_references": 0
+  },
+  {
+    "project": "zocdoc",
+    "cases": 369,
+    "files": 1587,
+    "mirrored": 1269,
+    "historical_records": 1379,
+    "evidence_links": 1588,
+    "unresolved_references": 0
+  },
+  {
+    "project": "ada-health",
+    "cases": 319,
+    "files": 3435,
+    "mirrored": 1752,
+    "historical_records": 641,
+    "evidence_links": 3137,
+    "unresolved_references": 12
+  },
+  {
+    "project": "epic-rover",
+    "cases": 360,
+    "files": 2296,
+    "mirrored": 27,
+    "historical_records": 1391,
+    "evidence_links": 857,
+    "unresolved_references": 22
+  }
+]

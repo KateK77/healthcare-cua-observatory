@@ -1,0 +1,26 @@
+{% macro value(v) %}
+{% if v is mapping %}<dl class="record-fields">{% for k,item in v.items() %}<div><dt>{{k|replace('_',' ')}}</dt><dd>{{value(item)}}</dd></div>{% endfor %}</dl>
+{% elif v is sequence and v is not string %}<ol class="record-list">{% for item in v %}<li>{{value(item)}}</li>{% endfor %}</ol>
+{% elif v is none %}<span class="muted">Not recorded</span>
+{% else %}<span class="record-text">{{v}}</span>{% endif %}
+{% endmacro %}
+<article class="case-detail">
+<h2 id="dialog-title">{{test.title}}</h2>
+<p class="detail-meta">{{test.id}} · {{test.status|replace('_',' ')}} · {{test.difficulty}} · {{test.module}}</p>
+<div class="case-navigation"><a href="/projects/{{project.slug}}/tests/{{test.id}}">Permanent test link ↗</a><a href="/api/tests/{{project.slug}}/{{test.id}}" target="_blank" rel="noopener">Complete JSON ↗</a><a href="/sources/{{project.slug}}">Source archive →</a></div>
+<section class="record-outcome"><span class="section-kicker">RECORDED CONCLUSION</span><h3>{{test.status|replace('_',' ')}}</h3>{{value(test.observed or 'No execution observation was recorded in the selected source.')}}
+{% if test.reason %}<div class="reason"><h4>Failure reason / blocker</h4>{{value(test.reason)}}</div>{% endif %}</section>
+<section class="detail-section"><h3>Expected outcome</h3>{{value(test.expected or test.criteria or 'Not separately recorded in the original definition.')}}</section>
+{% if test.actual_actions %}<section class="detail-section"><h3>Actual operations</h3>{{value(test.actual_actions)}}</section>{% endif %}
+<section class="detail-section"><h3>Acceptance results</h3>{% if test.criterion_results %}<p class="muted">{{test.criterion_result_basis}}</p>{{value(test.criterion_results)}}{% else %}<p>The original record does not contain separate per-criterion verdicts. The recorded overall conclusion and original acceptance criteria are preserved below.</p>{% endif %}</section>
+{% if test.recorded_limitations or test.limitations %}<section class="detail-section"><h3>Recorded scope & evidence limitations</h3>{{value(test.recorded_limitations or test.limitations)}}</section>{% endif %}
+<section class="detail-section"><h3>Screenshot evidence <span class="muted">({{test.evidence|length}})</span></h3><p class="muted">Original images from the recorded attempts. Open an image to inspect it at full size.</p>
+{% if test.evidence %}<div class="evidence-grid">{% for e in test.evidence %}<figure>{% if not e.private %}<a href="{{e.image_url or e.url}}" target="_blank" rel="noopener"><img src="{{e.image_url or e.url}}" alt="{{e.name}}" loading="lazy" decoding="async"></a>{% endif %}<figcaption><a href="{{e.url}}" target="_blank" rel="noopener">{{e.name}} ↗</a>{% if e.private %}<span>Original private repository · sign-in required</span>{% endif %}<details><summary>Evidence provenance</summary><p>{{e.path}}</p><code>{{e.sha256 or e.git_sha}}</code></details></figcaption></figure>{% endfor %}</div>
+{% else %}<p>No case-specific screenshot was recovered. Consult the recorded limitations and source files; another case’s image is not substituted.</p>{% endif %}
+{% if test.unresolved_references %}<details class="record-accordion"><summary>Unresolved original references ({{test.unresolved_references|length}})</summary><p>These references could not be uniquely matched to an available source file. Original text is retained.</p>{{value(test.unresolved_references)}}</details>{% endif %}</section>
+<section class="detail-section"><h3>Historical records <span class="muted">({{test.history|length}})</span></h3><p class="muted">{{test.detail_policy}} Identical records are grouped with all their source locations.</p>
+{% for h in test.history %}<details class="record-accordion"><summary><span>{{h.status or h.record.event_type or h.record.event or 'Record'}}</span><span>{{h.timestamp or h.kind}}</span><small>{{h.sources|length}} source location{{'s' if h.sources|length != 1}}</small></summary><div class="record-body">{{value(h.record)}}<div class="record-sources"><h4>Original sources</h4>{% for s in h.sources %}<a href="{{s.url}}" target="_blank" rel="noopener">{{s.path}} ↗</a>{% endfor %}</div></div></details>{% else %}<p>No execution history was recorded for this case.</p>{% endfor %}</section>
+<details class="record-accordion"><summary>Original test definition</summary><div class="record-body">{{value(test.original_definition)}}<a href="{{test.definition_source}}" target="_blank" rel="noopener">Original definition file ↗</a></div></details>
+<details class="record-accordion"><summary>Current source record · all original fields</summary><div class="record-body">{{value(test.current_record)}}<a href="{{test.result_source}}" target="_blank" rel="noopener">Original result file ↗</a></div></details>
+{% if test.related_files %}<details class="record-accordion"><summary>Related logs & records ({{test.related_files|length}})</summary><div class="record-body record-sources">{% for e in test.related_files %}<a href="{{e.url}}" target="_blank" rel="noopener">{{e.path}} ↗{% if e.private %} · private source{% endif %}</a>{% endfor %}</div></details>{% endif %}
+</article>

@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}{{test.id}} · {{project.name}}{% endblock %}
+{% block content %}<section class="wrap section case-page"><a class="back" href="/projects/{{project.slug}}?q={{test.id}}#tests">← {{project.name}} test collection</a>{% include '_case_details.html' %}</section>{% endblock %}

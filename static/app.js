@@ -81,15 +81,24 @@ if (explorer) {
     if (value && typeof value === 'object') return escapeHTML(value.action || value.expected || JSON.stringify(value, null, 2));
     return escapeHTML(value);
   }
-  function openCase(id, element) {
-    const t = currentTests.get(id);
-    if (!t) return;
+  let detailRequest = 0;
+  async function openCase(id, element) {
     opener = element;
-    $('#dialog-id').textContent = t.id;
-    const sections = [['Preconditions',t.preconditions],['Task steps',t.steps],['Expected outcome',t.expected],['Acceptance criteria',t.criteria],['Recorded observation',t.observed],['Reason / blocker',t.reason],['Evidence limitations',t.limitations]].filter(([name,v]) => v || ['Recorded observation','Expected outcome'].includes(name));
-    $('#dialog-content').innerHTML = `<h2 id="dialog-title">${escapeHTML(t.title)}</h2><p class="detail-meta">${escapeHTML(t.status)} · ${escapeHTML(t.difficulty)} · ${escapeHTML(t.module)}${t.optional ? ' · OPTIONAL' : ''}</p>` + sections.map(([label,v]) => `<section class="detail-section"><h3>${label}</h3>${renderValue(v)}</section>`).join('') + `<div class="detail-sources"><a href="${escapeHTML(t.definition_source)}" target="_blank" rel="noopener">Original definition ↗</a><a href="${escapeHTML(t.result_source)}" target="_blank" rel="noopener">Original result & evidence references ↗</a></div>`;
+    const seq = ++detailRequest;
+    $('#dialog-id').textContent = id;
+    $('#dialog-content').innerHTML = '<h2 id="dialog-title">Loading original records…</h2>';
     dialog.showModal();
     $('#close-dialog').focus();
+    try {
+      const response = await fetch(`/projects/${encodeURIComponent(slug)}/tests/${encodeURIComponent(id)}?fragment=1`);
+      if (!response.ok) throw new Error('Unavailable');
+      const html = await response.text();
+      if (seq !== detailRequest) return;
+      $('#dialog-content').innerHTML = html;
+    } catch (error) {
+      if (seq !== detailRequest) return;
+      $('#dialog-content').innerHTML = `<h2 id="dialog-title">Could not load this record</h2><p><a href="/projects/${encodeURIComponent(slug)}/tests/${encodeURIComponent(id)}">Open the permanent test page →</a></p>`;
+    }
   }
   $('#close-dialog').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => opener?.focus());
@@ -117,7 +126,7 @@ if (explorer) {
       query.set('page', page);
       history.replaceState(null,'',`${location.pathname}?${query}#tests`);
       currentTests = new Map(data.tests.map(t => [t.id,t]));
-      $('#test-rows').innerHTML = data.tests.map(t => `<tr><td>${escapeHTML(t.id)}</td><td><button class="row-link" data-test="${escapeHTML(t.id)}">${escapeHTML(t.title)}</button><small>${escapeHTML(t.module)}${t.optional ? ' · Optional' : ''}</small></td><td>${escapeHTML(t.difficulty)}</td><td>${escapeHTML(t.status.replaceAll('_',' '))}</td><td><button class="open-test" data-test="${escapeHTML(t.id)}" aria-label="Open ${escapeHTML(t.id)} details">↗</button></td></tr>`).join('');
+      $('#test-rows').innerHTML = data.tests.map(t => `<tr><td>${escapeHTML(t.id)}</td><td><button class="row-link" data-test="${escapeHTML(t.id)}">${escapeHTML(t.title)}</button><small>${escapeHTML(t.module)}${t.optional ? ' · Optional' : ''}</small></td><td>${escapeHTML(t.difficulty)}</td><td>${escapeHTML(t.status.replaceAll('_',' '))}<small>${t.history_count || 0} records · ${t.evidence_count || 0} images</small></td><td><button class="open-test" data-test="${escapeHTML(t.id)}" aria-label="Open ${escapeHTML(t.id)} details">View →</button></td></tr>`).join('');
       $('#test-count').textContent = `${data.total.toLocaleString()} matching tests`;
       $('#test-empty').hidden = data.total > 0;
       $('#page-info').textContent = `Page ${page} of ${Math.max(1, Math.ceil(data.total/data.limit))}`;
