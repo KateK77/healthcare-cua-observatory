@@ -1,10 +1,67 @@
 {
   "epic": {
-    "website_status": "unavailable",
-    "website_note": "The original CareFlow website shows PythonAnywhere’s Coming Soon page (checked December 18, 2026). This project was deployed online; its hosting needs attention. The cause requires confirmation in the hosting dashboard."
+    "website": "https://careflow-ehr-demo.onrender.com",
+    "website_status": "available",
+    "website_note": "Fresh synthetic demonstration. Historical test results and evidence below are preserved separately.",
+    "demo_access": {
+      "accounts": "Administrator: administrator.demo \u00b7 Physician: physician.demo \u00b7 Nurse: nurse.demo \u00b7 Front desk: frontdesk.demo",
+      "password": "CareFlow-Demo-2026!"
+    }
   },
   "mychart": {
-    "website_status": "unavailable",
-    "website_note": "The original CareConnect website is currently unavailable: its Render Free PostgreSQL database has expired and is suspended (verified December 18, 2026). The database must be restored or migrated before the application can start."
+    "website": "https://careconnect-demo-rc0t.onrender.com",
+    "website_status": "available",
+    "website_note": "Fresh synthetic demonstration. Historical test results and evidence below are preserved separately.",
+    "demo_access": {
+      "accounts": "Patient: patient \u00b7 Physician: physician \u00b7 Nurse: nurse",
+      "password": "CareConnect-Demo-2026!"
+    }
+  },
+  "waystar": {
+    "website": "https://revenuepath-demo.onrender.com",
+    "website_status": "available",
+    "website_note": "Fresh synthetic demonstration. Historical test results and evidence below are preserved separately.",
+    "demo_access": {
+      "accounts": "Administrator: admin \u00b7 Billing: billing",
+      "password": "CareFlow-Demo-2026!"
+    }
+  },
+  "athenaone": {
+    "website": "https://athenaflow-demo.onrender.com",
+    "website_status": "available",
+    "website_note": "Fresh synthetic demonstration. Historical test results and evidence below are preserved separately."
+  },
+  "abridge": {
+    "website": "https://clinicalbridge-demo.onrender.com",
+    "website_status": "available",
+    "website_note": "Fresh synthetic demonstration. Historical test results and evidence below are preserved separately.",
+    "demo_access": {
+      "accounts": "Physician: physician \u00b7 Nurse: nurse \u00b7 Medical assistant: assistant \u00b7 Quality reviewer: reviewer",
+      "password": "ClinicalDemo!2026"
+    }
+  },
+  "pointclickcare": {
+    "website": "https://carepoint-ltc-demo.onrender.com",
+    "website_status": "available",
+    "website_note": "Fresh synthetic demonstration. Historical test results and evidence below are preserved separately."
+  },
+  "zocdoc": {
+    "website": "https://carematch-demo.onrender.com",
+    "website_status": "available",
+    "website_note": "Fresh synthetic demonstration. Historical test results and evidence below are preserved separately."
+  },
+  "ada-health": {
+    "website": "https://adacare-demo.onrender.com",
+    "website_status": "available",
+    "website_note": "Fresh synthetic demonstration. Historical test results and evidence below are preserved separately.",
+    "demo_access": {
+      "accounts": "Patient: patient.demo@example.test \u00b7 Reviewer: reviewer.demo@example.test \u00b7 Administrator: admin.demo@example.test",
+      "password": "AdaCare-Demo-2026!"
+    }
+  },
+  "epic-rover": {
+    "website": "https://careflow-rover-demo.onrender.com",
+    "website_status": "available",
+    "website_note": "Fresh synthetic demonstration. Historical test results and evidence below are preserved separately."
   }
 }
