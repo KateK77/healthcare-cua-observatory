@@ -254,3 +254,11 @@ dialog::backdrop { background: #14263e70; backdrop-filter: blur(3px); }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+.website-address { margin-top: 24px; padding: 20px 24px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); max-width: 850px; }
+.website-address > span { display: block; font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.website-address > a { color: var(--accent); font-size: 17px; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 4px; }
+.website-address p { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+.card-actions a.website-button { background: var(--accent); color: #fff; border-radius: 5px; padding: 10px 14px; text-align: center; justify-content: center; }
+.card-actions a.website-button:hover { background: #1749ba; text-decoration: none; }
+.website-unavailable { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
