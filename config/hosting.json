@@ -1,0 +1,10 @@
+{
+  "epic": {
+    "website_status": "unavailable",
+    "website_note": "The original CareFlow website shows PythonAnywhere’s Coming Soon page (checked December 18, 2026). This project was deployed online; its hosting needs attention. The cause requires confirmation in the hosting dashboard."
+  },
+  "mychart": {
+    "website_status": "unavailable",
+    "website_note": "The original CareConnect website is currently unavailable: its Render Free PostgreSQL database has expired and is suspended (verified December 18, 2026). The database must be restored or migrated before the application can start."
+  }
+}

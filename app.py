@@ -16,6 +16,10 @@ def create_app(store=None):
     store = store or Store()
     # Startup migration/seed is performed once by start.sh, before workers start.
     projects = store.projects()
+    # Hosting availability changes independently of immutable evaluation records.
+    hosting = json.loads((Path(__file__).parent / 'config/hosting.json').read_text())
+    for project in projects:
+        project.update(hosting.get(project['slug'], {}))
     by_slug = {p['slug']: p for p in projects}
     workflows = json.loads((Path(__file__).parent / 'config/workflows.json').read_text())
     for workflow in workflows:
