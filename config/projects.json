@@ -145,10 +145,10 @@
     "local_url": "http://127.0.0.1:8000/",
     "total": 449,
     "suite": "Independent V3 \u00b7 449",
-    "note": "In progress: the GitHub snapshot is paused at preflight with 449 NOT_RUN cases. Includes 439 required and 10 optional AI Chart Advisor cases.",
+    "note": "Frozen 449-case sequence and blocker recovery review concluded. Latest canonical records: 386 PASS, 22 FAIL, 21 BLOCKED, and 20 historical evidence gaps (CP3-191\u2013210) retained as NOT_RUN placeholders. Includes 439 required and 10 optional cases. Earlier final summaries predate the last recovery review; original attempts and evidence remain available.",
     "private_source": true,
     "branch": "evaluation/carepoint-v3-independent-cua-449",
-    "commit": "c38934af83cf97fc94f1e6bb83dba5711867cb77",
+    "commit": "35b1a065215ccd53a414b2113a6b8e7230b66eac",
     "definition_path": "experiments/round-03/cua-evaluation/independent-449/test_cases/all_tests.json",
     "result_path": "experiments/round-03/cua-evaluation/independent-449/results.jsonl"
   },

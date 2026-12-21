@@ -60,7 +60,7 @@ def meaningful(row):
     return any(row.get(k) for k in ('event','event_type','actions','action_trace','actual_result','observed_result','actual','observed_outcome','actual_observations','criteria_results','assertions','checks','failure'))
 def observation(row):return first(row,'observed_result','observed_outcome','actual_result','actual','actual_observations','actual_outcome','retest_actual_result','checks')
 def reason(row):return first(row,'failure_or_block_reason','failure_reason','failure','block_reason','blocker_reason','failure_attribution','reason','reason_code','not_applicable_reason')
-def criteria(row):return first(row,'criteria_results','assertions','criterion_observations','criteria_observations','acceptance_results','acceptance_observations','checks')
+def criteria(row):return first(row,'criteria_results','acceptance_checks','assertions','criterion_observations','criteria_observations','acceptance_results','acceptance_observations','checks')
 
 class Archive:
     def __init__(self,slug):

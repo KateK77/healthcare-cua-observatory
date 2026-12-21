@@ -16,7 +16,7 @@ Referenced commercial product names describe workflow inspiration only. These ar
 
 ## English evaluation records
 
-All 4,362 displayed cases, detailed observations, failure reasons, acceptance findings, history entries and CSV/JSON downloads use the English edition. The 2,864 reviewed translations are versioned in `data/english/strings.json`; `python scripts/build_english.py` rebuilds the complete downloads before startup. Eight source repositories also provide the English edition under `docs/evaluation/english/`.
+All 4,362 displayed cases, detailed observations, failure reasons, acceptance findings, history entries and CSV/JSON downloads use the English edition. The 2,867 reviewed translations are versioned in `data/english/strings.json`; `python scripts/build_english.py` rebuilds the complete downloads before startup. Eight source repositories also provide the English edition under `docs/evaluation/english/`.
 
 Translation does not rerun tests or change verdicts. Original source snapshots, source hashes, exact test inputs and screenshot bytes remain preserved. Historical source links are explicitly labeled; Chinese query inputs in English records use literal Unicode escapes to preserve their exact characters. The immutable source snapshot and English language revision are reported separately by `/api/status`.
 
@@ -29,7 +29,7 @@ Translation does not rerun tests or change verdicts. Original source snapshots, 
 - MyChart uses the original CareConnect 660-case suite (34 recovered batch archives): 485 PASS, 32 FAIL and 143 BLOCKED. PubMed uses the original MedResearch 500-case suite (23 batches plus the scoped blocked-item review): 331 PASS, 23 FAIL and 146 BLOCKED. The previously selected 100-case suites are retained in the source archives and excluded from these denominators.
 - Epic Rover displays the explicitly selected 360-case CFR3 suite, separate from the original 387-case benchmark.
 - AthenaFlow uses the current 305 PASS / 61 FAIL / 106 BLOCKED records; its older summary with 294 PASS is superseded.
-- PointClickCare's imported snapshot is preflight-blocked: 439 required and 10 optional cases, all NOT_RUN.
+- PointClickCare uses the December 20 recovery-review conclusion at `35b1a065215ccd53a414b2113a6b8e7230b66eac`: 386 PASS, 22 FAIL, 21 BLOCKED, and 20 historical evidence gaps (CP3-191–210), retained as NOT_RUN placeholders. The frozen suite has 439 required and 10 optional cases. The older final summary predates the last two resolved blockers.
 - Recorded verdicts are not a fresh evidence audit. Some projects disclose missing screenshots, recovered results, tool/environment blockers and mixed browser interaction methods. Do not label all records pure visual CUA.
 - Cross-project rates are descriptive, not a controlled model ranking. Suites differ in task mix, method, execution date and environment.
 
@@ -67,7 +67,7 @@ Checks cover suite identity, source counts, original outcomes, history preservat
 
 You can publish partial results after each completed batch. Upload the frozen suite and accumulated results to the existing evaluation branch, refresh that project, review the source notes and counts, then commit the catalog to this repository's `main` branch. Render automatically redeploys and imports the new snapshot into Neon; the public URL stays the same. Previous snapshots remain in the database.
 
-For the ongoing PointClickCare evaluation:
+For future updates to the PointClickCare evaluation:
 
 ```sh
 python scripts/sync_sources.py --latest --project pointclickcare
@@ -102,3 +102,7 @@ The four hero links filter the collection by workflow. Category links, search, c
 ## Existing application availability
 
 All 11 applications have deployed demo URLs recorded in `config/hosting.json`. Application links and synthetic demo sign-in details appear on each project page. Render Free services may sleep when idle; Neon supplies persistent PostgreSQL storage. Hosting metadata is separate from immutable historical evaluation snapshots.
+
+## CarePoint result refresh — December 21, 2026
+
+[Import verification and preservation notes](docs/CAREPOINT_IMPORT_2026-12-21.md) cover the latest canonical results, criterion checks, historical records and locally served screenshot evidence. The other ten projects remain unchanged.

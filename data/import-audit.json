@@ -65,11 +65,11 @@
   {
     "project": "pointclickcare",
     "cases": 449,
-    "files": 15,
-    "mirrored": 7,
-    "historical_records": 0,
-    "evidence_links": 0,
-    "unresolved_references": 0
+    "files": 2918,
+    "mirrored": 2500,
+    "historical_records": 1308,
+    "evidence_links": 2729,
+    "unresolved_references": 39
   },
   {
     "project": "zocdoc",

@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 HAN = re.compile(r'[\u3400-\u9fff]')
-LANGUAGE_REVISION = 'en-2026-12-18-r1'
+LANGUAGE_REVISION = 'en-2026-12-21-r2'
 TRANSLATED_PROJECTS = {'epic-rover', 'pubmed', 'athenaone', 'openevidence', 'mychart', 'ada-health', 'abridge', 'waystar'}
 
 @lru_cache(maxsize=1)
