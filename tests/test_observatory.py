@@ -17,10 +17,10 @@ def client(monkeypatch):
 
 def test_source_counts_and_unique_ids(client):
     # Freeze suite identities and sizes, but allow recorded outcomes to progress.
-    expected = {'epic':100,'openevidence':473,'mychart':660,'pubmed':500,'waystar':395,'athenaone':472,'abridge':265,'pointclickcare':449,'zocdoc':369,'ada-health':319,'epic-rover':360}
+    expected = {'epic':288,'openevidence':473,'mychart':660,'pubmed':500,'waystar':395,'athenaone':472,'abridge':265,'pointclickcare':449,'zocdoc':369,'ada-health':319,'epic-rover':360}
     projects=client.get('/api/projects').json['projects']
     assert len(projects)==11
-    assert sum(p['metrics']['total'] for p in projects)==4362
+    assert sum(p['metrics']['total'] for p in projects)==4550
     for p in projects:
         m=p['metrics']; c=m['counts']
         assert m['total'] == expected[p['slug']]
@@ -84,9 +84,11 @@ def test_recovered_suites_and_original_outcomes(client):
         p=projects[slug]
         assert tuple(p['metrics']['counts'][s] for s in ['PASS','FAIL','BLOCKED'])==counts
         assert p['metrics']['counts']['NOT_RUN']==0
-    cf=client.get('/api/tests/epic/CF-074').json
-    assert cf['status']=='FAIL' and 'KeypressRejected' in cf['reason']
-    assert any('requested_action_log' in h['record'] for h in cf['history'])
+    # The superseded100 suite remains a source archive, not part of the288 denominator.
+    assert client.get('/api/tests/epic/CF-074').status_code==404
+    cf=client.get('/api/tests/epic/CFE3-009').json
+    assert cf['status']=='FAIL' and 'DEMO' in cf['reason']
+    assert any('actual_actions' in h['record'] for h in cf['history'])
     mr=client.get('/api/tests/pubmed/MR3-091-1').json
     assert mr['status']=='PASS'
     assert any(h['status']=='BLOCKED' for h in mr['history'])

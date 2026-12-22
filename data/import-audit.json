@@ -1,11 +1,11 @@
 [
   {
     "project": "epic",
-    "cases": 100,
-    "files": 213,
-    "mirrored": 105,
-    "historical_records": 503,
-    "evidence_links": 100,
+    "cases": 288,
+    "files": 2346,
+    "mirrored": 2059,
+    "historical_records": 885,
+    "evidence_links": 1570,
     "unresolved_references": 0
   },
   {

@@ -10,7 +10,7 @@ from urllib.parse import quote, unquote
 from build_catalog import ROOT, build, records, identifier, first
 
 ROOTS = {
- 'epic':'docs/testing/cua100-v1/', 'openevidence':'experiments/round-03/cua-evaluation/',
+ 'epic':'docs/testing/cua288-v3/', 'openevidence':'experiments/round-03/cua-evaluation/',
  'waystar':'docs/research/v3/independent-cua-395/',
  'athenaone':'experiments/round-03/cua-evaluation/athenaflow-v3-independent-472/',
  'abridge':'experiments/round-03/cua-evaluation/clinicalbridge-v3-independent-265/',
@@ -20,7 +20,7 @@ ROOTS = {
  'epic-rover':'experiments/round-03/cua-evaluation/careflow-rover-v3-independent-cua-360-20261210/',
 }
 IMAGE_EXT={'.png','.jpg','.jpeg','.webp'}
-ID_RE=re.compile(r'(?<![A-Za-z0-9])(?:ME3-CUA-\d{4}|CC3-\d{3}-[1-4]|MR3-\d{3}-[1-4]|(?:CF|OE3|RP3|AF3|CB3|CP3|CM3|ADA3|CFR3)-\d{3})(?![\d-])')
+ID_RE=re.compile(r'(?<![A-Za-z0-9])(?:ME3-CUA-\d{4}|CC3-\d{3}-[1-4]|MR3-\d{3}-[1-4]|(?:CF|CFE3|OE3|RP3|AF3|CB3|CP3|CM3|ADA3|CFR3)-\d{3})(?![\d-])')
 
 def dumps(v):return json.dumps(v,ensure_ascii=False,separators=(',',':'))
 def digest(b):return hashlib.sha256(b).hexdigest()
@@ -58,9 +58,9 @@ def meaningful(row):
     status=str(first(row,'status','Status')).upper()
     if status and status!='NOT_RUN':return True
     return any(row.get(k) for k in ('event','event_type','actions','action_trace','actual_result','observed_result','actual','observed_outcome','actual_observations','criteria_results','assertions','checks','failure'))
-def observation(row):return first(row,'observed_result','observed_outcome','actual_result','actual','actual_observations','actual_outcome','retest_actual_result','checks')
-def reason(row):return first(row,'failure_or_block_reason','failure_reason','failure','block_reason','blocker_reason','failure_attribution','reason','reason_code','not_applicable_reason')
-def criteria(row):return first(row,'criteria_results','acceptance_checks','assertions','criterion_observations','criteria_observations','acceptance_results','acceptance_observations','checks')
+def observation(row):return first(row,'observed_result','observed_outcome','actual_result','actual','actual_observations','actual_outcome','retest_actual_result','checks','after_state','after')
+def reason(row):return first(row,'failure_or_block_reason','failure_reason','failure','block_reason','blocker_reason','failure_attribution','reason','reason_code','not_applicable_reason','blocker_detail')
+def criteria(row):return first(row,'criteria_results','acceptance_checks','assertions','criterion_observations','criteria_observations','acceptance_results','acceptance_observations','checks','criteria')
 
 class Archive:
     def __init__(self,slug):
@@ -181,7 +181,7 @@ def main(source_root,recovered,pack=True):
             if not local:continue
             for tid in set(ID_RE.findall(entry['path']))&ids:related[tid][entry['url']]=entry
             if local.suffix not in ('.json','.jsonl','.csv'):continue
-            if any(word in entry['path'].lower() for word in ('benchmark','test_cases/','frozen/','definitions','frozen_benchmark','core_scenarios')):continue
+            if any(word in entry['path'].lower() for word in ('benchmark','test_cases/','frozen/','frozen-suite/','definitions','frozen_benchmark','core_scenarios')):continue
             try:obj=read_json(local)
             except (ValueError,UnicodeError):continue
             found=list(find_records(obj,ids))
@@ -233,6 +233,11 @@ def main(source_root,recovered,pack=True):
             # Preserve raw current values; supplement only missing presentation fields.
             test['observed']=test['observed'] or next((observation(r) for r in richer if observation(r)), '')
             test['reason']=test['reason'] or next((reason(r) for r in richer if reason(r)), '')
+            if slug == 'epic' and tid.startswith('CFE3-'):
+                if not test['observed']:
+                    test['observed'] = [c.get('actual_observation') for c in row.get('criteria', []) if c.get('actual_observation')]
+                if test['status'] == 'BLOCKED' and not test['reason']:
+                    test['reason'] = {'code': row.get('blocker_code'), 'unverified_checks': [c.get('actual_observation') for c in row.get('criteria', []) if c.get('status') != 'PASS']}
             if isinstance(test['reason'],str) and 'Benchmark authored; no application test executed' in test['reason'] and test['status']!='NOT_RUN':
                 alternatives=[first(r,'failure_reason','failure','failure_or_block_reason','reason_code') for r in richer]
                 test['reason']=next((v for v in alternatives if v),'See recorded acceptance results and observations.')
@@ -259,8 +264,12 @@ def main(source_root,recovered,pack=True):
             missing={ref for ref in missing if not any(any(path.endswith('/'+ref) or path==ref for path in e['source_paths']) for e in images)}
             docs=[e for e in evidence.values() if not e['image']]
             limitations={k:v for k,v in row.items() if v and any(w in k.lower() for w in ('limitation','gap','scope','provenance','recovery','verification'))}
+            actual_actions=first(row,'actual_steps','action_trace','operation_steps','actions','requested_action_log','actual_actions')
+            if slug == 'epic' and tid.startswith('CFE3-') and not actual_actions:
+                attempts=[r for r in richer if r.get('attempt_id') == row.get('latest_attempt_id') and r.get('finished_at')]
+                actual_actions=next((r.get('actual_actions') for r in attempts if r.get('actual_actions')), '')
             d=dict(test,original_definition=definitions[tid],current_record=row,criterion_results=cr,criterion_result_basis=criterion_basis,
-                   actual_actions=first(row,'actual_steps','action_trace','operation_steps','actions','requested_action_log'),
+                   actual_actions=actual_actions,
                    history=hs,evidence=images,related_files=docs,unresolved_references=sorted(missing),recorded_limitations=limitations,
                    detail_policy='Original outcomes are unchanged. Historical entries include snapshots, attempts, events and scoped reviews; record count is not a rerun count.')
             test.update(history_count=len(hs),evidence_count=len(images),has_criterion_results=bool(cr))

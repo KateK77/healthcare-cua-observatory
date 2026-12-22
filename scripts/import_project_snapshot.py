@@ -21,7 +21,7 @@ from evidence import Parts, archive_index
 import zipfile
 
 
-def import_project(slug, sources, commit, note, state=None):
+def import_project(slug, sources, commit, note, state=None, replace_suite=False):
     config_path = ROOT / 'config/projects.json'
     configs = json.loads(config_path.read_text())
     cfg = next(p.copy() for p in configs if p['slug'] == slug)
@@ -32,9 +32,16 @@ def import_project(slug, sources, commit, note, state=None):
     source = sources.resolve() / cfg['repo']
     definitions = build_catalog.records(source / cfg['definition_path'])
     prior_details = [json.loads(line) for line in gzip.open(ROOT / f'data/details/{slug}.jsonl.gz', 'rt')]
-    assert {build_catalog.identifier(d): d for d in definitions} == {
+    unchanged = {build_catalog.identifier(d): d for d in definitions} == {
         d['id']: d['original_definition'] for d in prior_details
-    }, 'Frozen test definitions changed; do not silently switch benchmarks.'
+    }
+    if not unchanged:
+        assert replace_suite, 'Frozen test definitions changed; do not silently switch benchmarks.'
+        transition = cfg['suite_transition']
+        assert transition['previous_definition_sha256'] == prior_project['source_hashes']['definition_path']
+        assert transition['previous_total'] == prior_project['total']
+        assert transition['new_definition_sha256'] == hashlib.sha256((source / cfg['definition_path']).read_bytes()).hexdigest()
+        assert len(definitions) == cfg['total']
     cfg.update(commit=commit, note=note)
     previous_roots = build_catalog.ROOT, build_details.ROOT
     with tempfile.TemporaryDirectory() as directory:
@@ -66,7 +73,7 @@ def import_project(slug, sources, commit, note, state=None):
         project = fresh['projects'][0]
         if state:
             project['state'] = state
-        assert project['total'] == prior_project['total']
+        assert project['total'] == (cfg['total'] if replace_suite else prior_project['total'])
         updated = dict(old, as_of=fresh['as_of'])
         updated['projects'] = [project if p['slug'] == slug else p for p in old['projects']]
         updated['snapshot_id'] = build_details.digest(build_details.dumps(updated['projects']).encode())[:20]
@@ -96,5 +103,6 @@ if __name__ == '__main__':
     parser.add_argument('--commit', required=True)
     parser.add_argument('--note', required=True)
     parser.add_argument('--state')
+    parser.add_argument('--replace-suite', action='store_true', help='Explicitly select a new frozen suite; requires pinned previous/new definition hashes in suite_transition.')
     args = parser.parse_args()
-    import_project(args.project, args.sources, args.commit, args.note, args.state)
+    import_project(args.project, args.sources, args.commit, args.note, args.state, args.replace_suite)

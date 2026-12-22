@@ -80,7 +80,7 @@ def build(source_root):
                 'module': first(case, 'module', 'domain', 'functional_category', 'category', 'requirement_module') or 'General',
                 'difficulty': difficulty, 'status': status,
                 'optional': bool(case.get('optional', row.get('optional', False))),
-                'role': first(case, 'role', 'acting_roles'),
+                'role': first(case, 'role', 'acting_roles', 'roles'),
                 'preconditions': first(case, 'preconditions', 'initial_state', 'fixture_requirements'),
                 'steps': first(case, 'steps', 'required_actions', 'expected_workflow', 'workflow', 'test_steps'),
                 'expected': first(case, 'expected_result', 'expected_results', 'expected_final_state', 'goal'),
@@ -88,7 +88,7 @@ def build(source_root):
                 'observed': first(row, 'observed_outcome', 'actual_result', 'actual', 'actual_observations', 'observed_result', 'actual_outcome', 'Observed Result', 'reason_code', 'checks'),
                 'reason': first(row, 'failure_or_block_reason', 'block_reason', 'blocker_reason', 'failure_reason', 'failure', 'reason', 'Failure or Block Reason', 'failure_category', 'not_applicable_reason'),
                 'limitations': first(row, 'limitations', 'evidence_limitation', 'coverage_limitations', 'evidence_status', 'provenance_annotation', 'commit_verification'),
-                'recorded_at': first(row, 'ended_at', 'finished_at', 'end_timestamp', 'timestamp', 'recorded_at', 'Executed At (ISO8601)'),
+                'recorded_at': first(row, 'ended_at', 'finished_at', 'end_timestamp', 'timestamp', 'recorded_at', 'Executed At (ISO8601)', 'updated_at'),
                 'result_source': cfg.get('result_source_override') or prefix + cfg['result_path'],
                 'definition_source': cfg.get('definition_source_override') or prefix + cfg['definition_path'],
             })

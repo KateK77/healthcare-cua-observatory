@@ -45,7 +45,7 @@ def test_all_records_are_english_without_losing_history_or_evidence():
             assert len(before['history']) == len(after['history'])
         assert_preserved(project, english(project))
         total += len(translated)
-    assert total == 4362
+    assert total == 4550
 
 
 def test_english_search_details_and_exports(monkeypatch):

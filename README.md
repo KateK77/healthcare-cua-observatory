@@ -16,13 +16,14 @@ Referenced commercial product names describe workflow inspiration only. These ar
 
 ## English evaluation records
 
-All 4,362 displayed cases, detailed observations, failure reasons, acceptance findings, history entries and CSV/JSON downloads use the English edition. The 2,867 reviewed translations are versioned in `data/english/strings.json`; `python scripts/build_english.py` rebuilds the complete downloads before startup. Eight source repositories also provide the English edition under `docs/evaluation/english/`.
+All 4,550 displayed cases, detailed observations, failure reasons, acceptance findings, history entries and CSV/JSON downloads use the English edition. The 2,867 reviewed translations are versioned in `data/english/strings.json`; `python scripts/build_english.py` rebuilds the complete downloads before startup. Eight source repositories also provide the English edition under `docs/evaluation/english/`.
 
 Translation does not rerun tests or change verdicts. Original source snapshots, source hashes, exact test inputs and screenshot bytes remain preserved. Historical source links are explicitly labeled; Chinese query inputs in English records use literal Unicode escapes to preserve their exact characters. The immutable source snapshot and English language revision are reported separately by `/api/status`.
 
 ## Data policy
 
-- 11 selected suites, 4,362 indexed cases after restoring the original MyChart 660 and PubMed 500 suites.
+- 11 selected suites, 4,550 indexed cases: CareFlow now selects the frozen 288 suite, alongside the original MyChart 660 and PubMed 500 suites.
+- CareFlow EHR uses the December 22 frozen 288 result at `0f5b50a84afee7024f1604143fb85a4ec267cd4f`: 245 PASS, 13 FAIL, 30 BLOCKED. The prior 100-case native suite remains archived and is excluded from the new denominator. All 288 detailed acceptance records and 1,580 original screenshot paths are preserved; blockers and historical evidence gaps remain visible.
 - PASS / all = PASS divided by every case in the selected suite, including optional and N/A cases. Wholly unrun suites show no rate.
 - PASS / assessed = PASS / (PASS + FAIL). Blocked and unrun cases remain separately visible.
 - Latest recorded result per test ID determines the headline outcome. Detailed pages retain original fields, historical attempts, snapshots, scoped reviews, criterion verdicts and evidence references. Identical records are grouped with all original source locations; history count is not a rerun count.
@@ -106,3 +107,7 @@ All 11 applications have deployed demo URLs recorded in `config/hosting.json`. A
 ## CarePoint result refresh — December 21, 2026
 
 [Import verification and preservation notes](docs/CAREPOINT_IMPORT_2026-12-21.md) cover the latest canonical results, criterion checks, historical records and locally served screenshot evidence. The other ten projects remain unchanged.
+
+## CareFlow result refresh — December 22, 2026
+
+[Import verification and preservation notes](docs/CAREFLOW_IMPORT_2026-12-22.md) document the explicit 100→288 suite transition, full criterion records, 885 historical records and 1,580 original screenshot paths. The other ten project catalogs are unchanged.
